@@ -435,7 +435,7 @@ export async function askTheMatch(
     const res = await llm.generateText({
       systemPrompt: SYSTEM_PROMPT,
       userPrompt: JSON.stringify({ question, snapshot }),
-      maxOutputTokens: 160,
+      maxOutputTokens: 280,
       temperature: 0,
     });
 

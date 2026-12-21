@@ -82,7 +82,7 @@ export async function generateBallCommentary(
     const res = await llm.generateText({
       systemPrompt: SYSTEM_PROMPT,
       userPrompt: JSON.stringify(factPayload),
-      maxOutputTokens: 70,
+      maxOutputTokens: 160,
       temperature: 0.35,
     });
     if (res?.text) {

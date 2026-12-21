@@ -73,7 +73,7 @@ export async function moderateChatMessage(
     const res = await llm.generateText({
       systemPrompt: SYSTEM_PROMPT,
       userPrompt: JSON.stringify({ message: text }),
-      maxOutputTokens: 80,
+      maxOutputTokens: 180,
       temperature: 0,
     });
 

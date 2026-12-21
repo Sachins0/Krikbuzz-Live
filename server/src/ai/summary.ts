@@ -95,7 +95,7 @@ export async function generateInningsSummary(
     const res = await llm.generateText({
       systemPrompt: SYSTEM_PROMPT,
       userPrompt: JSON.stringify(compactData),
-      maxOutputTokens: 220,
+      maxOutputTokens: 360,
       temperature: 0.25,
     });
     if (res?.text) {
