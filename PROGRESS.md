@@ -3,19 +3,23 @@
 > Updated after every milestone so any new session can resume cleanly.
 
 ## Status Summary
-- **Current Phase:** Phase 3 — Build (MS-0 in progress)
+- **Current Phase:** Phase 3 — Build (MS-0 through MS-4 core backend complete; building `client/` + contract tests next)
 - **Git Repo:** Initialized on branch `main`
-- **Cloud Setup Guide:** [CLOUD_SETUP.md](CLOUD_SETUP.md) ready for user to provision free Neon, Upstash, Gemini/Groq, and Koyeb/Render
+- **Cloud Setup Guide:** [CLOUD_SETUP.md](CLOUD_SETUP.md) ready
 
 ## Completed
-- **Phase 1 (Understand):** Read `docs/problem_statement.md` and `docs/evaluation_checklist.md`. Created `REQUIREMENTS.md` (62 IDs, prioritized by tier & checklist weight) and `DECISIONS.md`.
-- **Phase 2 (Design):** Researched 2026 free-tier limits (Neon, Upstash Redis `ioredis` pub/sub, Gemini `@google/genai`, Groq, Koyeb/Render WebSockets). Finalized `PLAN.md` and got user approval.
-- **Repo Init & Cloud Guide:** Initialized fresh Git repo (`main`), created `.gitignore`, `.env.example`, and `CLOUD_SETUP.md`.
+- **Phase 1 (Understand):** `REQUIREMENTS.md` (62 IDs) + `DECISIONS.md`.
+- **Phase 2 (Design):** Researched 2026 free-tier limits; approved `PLAN.md`.
+- **Repo Init & Cloud Guide:** `git init -b main`, `.gitignore`, `.env.example`, `CLOUD_SETUP.md`.
+- **MS-0 (`@krikbuzz/shared`):** Zod contracts, DTOs, WS envelopes, cricket scoring engine, IPL 1-indexed prediction bucket/lock/scoring math. **12/12 unit tests passing.**
+- **MS-1..MS-4 + G1/G2/B1 backend (`@krikbuzz/server`):** Express API (`health`, `auth`, `matches`, `simulate`, `predictions`, `leaderboard`, `chat`, `ask`, `push`), SQL migration (`001_init.sql`), seed (`demo` + env admin), `scrypt` + HS256 JWT auth & RBAC, sliding-window rate limiter (`5/10s`, Redis + memory fallback), AI layer (Gemini `@google/genai` + Groq failover + deterministic moderation/grounding/summary guardrails), non-blocking async commentary, `RealtimeHub` (replay-then-live buffer, heartbeat, room isolation), `PubSubBridge` (`ioredis` dual-client + memory fallback), `BallSimulator`, `PushService` (VAPID). **TypeScript builds clean; 12/12 unit tests pass; 50-client WS load benchmark passed (500/500 delivered, max latency 4ms).**
 
 ## Next
-1. **MS-0:** Build npm workspaces (`shared`, `server`, `client`), TypeScript strict configs, Zod API/WS contracts, pure cricket scoring engine, prediction bucket/scoring math, and unit tests. Commit.
-2. **MS-1:** Postgres schema + migration runner + seed (`demo` + env admin) + thin end-to-end live slice (`GET /api/health`, `/api/matches`, `/api/matches/:id/balls`, `/ws`, simulator, minimal React scoreboard).
-3. **MS-2 → MS-8:** Per [PLAN.md](PLAN.md) milestones.
+1. Build **`client/`** (mobile-first React + Vite + Tailwind CSS PWA: live scoreboard, ball-by-ball feed, predictions, leaderboard, fan chat, Ask the match + B3 voice, B1 push opt-in, B2 offline scorecard cache + Service Worker, auth modal, admin controls, loading/empty/error/reconnecting states, ARIA & keyboard basics).
+2. Add **contract test suite** (`server/test/contract/`) covering `C-01`..`C-15` against Postgres (Neon or local Postgres 18 once `.env` is configured).
+3. Add **`Dockerfile`**, **`render.yaml`**, `README.md`, `EVALUATION.md`, `DEMO.md`.
+4. Run Phase 4 verification: clean-clone test, live end-to-end walkthrough, 2-instance Redis scale test (`npm run test:scale`), and strict evaluator subagent audit.
 
 ## Known Issues / Pending External Inputs
-- No `.env` configured yet on this machine (no `DATABASE_URL` for Neon, `REDIS_URL` for Upstash, `GEMINI_API_KEY`/`GROQ_API_KEY`, or `VAPID_*` keys). Local PostgreSQL 18 (`psql.exe`) is available as fallback for local test execution if needed, and unit tests run fully without external services.
+- Waiting for user to populate `.env` using [CLOUD_SETUP.md](CLOUD_SETUP.md) (`DATABASE_URL` Neon, `REDIS_URL` Upstash, `GEMINI_API_KEY`/`GROQ_API_KEY`, `JWT_SECRET`, `ADMIN_PASSWORD`, `VAPID_*`).
+- `server/test/contract/` and live `test:scale` verification will execute once Postgres & Redis URLs are available.
