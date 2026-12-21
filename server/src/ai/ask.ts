@@ -301,6 +301,7 @@ export function buildMatchStatsSnapshot(params: {
   innings1: {
     battingTeam: string;
     battingTeamShort: string;
+    bowlingTeamShort: string;
     runs: number;
     wickets: number;
     legalBalls: number;
@@ -311,6 +312,7 @@ export function buildMatchStatsSnapshot(params: {
   innings2: {
     battingTeam: string;
     battingTeamShort: string;
+    bowlingTeamShort: string;
     runs: number;
     wickets: number;
     legalBalls: number;
@@ -342,14 +344,14 @@ export function buildMatchStatsSnapshot(params: {
   const allBowlers = [
     ...params.innings1.bowlers.map((bw) => ({
       ...bw,
-      teamShort: params.innings2?.battingTeamShort ?? "OPP",
+      teamShort: params.innings1.bowlingTeamShort,
       overs: formatOvers(bw.legalBalls),
       economy: bw.legalBalls > 0 ? Number(((bw.runsConceded * 6) / bw.legalBalls).toFixed(2)) : 0,
     })),
     ...(params.innings2
       ? params.innings2.bowlers.map((bw) => ({
           ...bw,
-          teamShort: params.innings1.battingTeamShort,
+          teamShort: params.innings2!.bowlingTeamShort,
           overs: formatOvers(bw.legalBalls),
           economy: bw.legalBalls > 0 ? Number(((bw.runsConceded * 6) / bw.legalBalls).toFixed(2)) : 0,
         }))
@@ -423,7 +425,7 @@ export async function askTheMatch(
         "I can't answer that from the live match data. I can only answer questions grounded in the stored scoreboard, player stats, extras, and overs for this match.",
       sources: ["guardrail:out_of_scope"],
       grounded: true,
-      mode: llm.isConfigured() ? "llm" : "fallback",
+      mode: "fallback",
     };
   }
 

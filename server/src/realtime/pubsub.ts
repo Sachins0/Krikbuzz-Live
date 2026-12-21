@@ -74,11 +74,10 @@ export class RedisPubSubBridge implements PubSubBridge {
   }
 
   static async create(redisUrl: string): Promise<RedisPubSubBridge> {
-    const tlsOptions = redisUrl.startsWith("rediss://") ? { rejectUnauthorized: false } : undefined;
     const opts = {
       maxRetriesPerRequest: 3,
       enableReadyCheck: true,
-      tls: tlsOptions,
+      tls: redisUrl.startsWith("rediss://") ? {} : undefined,
       lazyConnect: true,
       retryStrategy: (times: number) => Math.min(times * 200, 3000),
     };

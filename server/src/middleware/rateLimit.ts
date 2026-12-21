@@ -26,6 +26,9 @@ export class InMemoryRateLimiter implements SlidingWindowLimiter {
     const ts = this.now();
     const cutoff = ts - this.windowMs;
     const prev = (this.hits.get(key) ?? []).filter((t) => t > cutoff);
+    if (prev.length === 0) {
+      this.hits.delete(key);
+    }
 
     if (prev.length >= this.maxRequests) {
       this.hits.set(key, prev);

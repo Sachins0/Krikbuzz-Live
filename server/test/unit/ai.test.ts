@@ -78,6 +78,7 @@ const snapshot = buildMatchStatsSnapshot({
   innings1: {
     battingTeam: "Mumbai Strikers",
     battingTeamShort: "MST",
+    bowlingTeamShort: "BRY",
     runs: 42,
     wickets: 2,
     legalBalls: 18,

@@ -25,8 +25,12 @@ self.addEventListener("fetch", (event) => {
   // Skip WebSocket and non-origin requests
   if (url.origin !== self.location.origin || url.pathname === "/ws") return;
 
-  // Network-first for API match snapshots so offline scorecard still gets last cached JSON
-  if (url.pathname.startsWith("/api/matches")) {
+  // Network-first for public API match snapshots so offline scorecard still gets last cached JSON.
+  // Never cache authenticated user-specific endpoints like /predictions/me.
+  if (
+    url.pathname.startsWith("/api/matches") &&
+    !url.pathname.endsWith("/predictions/me")
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {

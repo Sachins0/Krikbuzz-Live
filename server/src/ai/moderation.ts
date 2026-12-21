@@ -62,7 +62,7 @@ export async function moderateChatMessage(
   // Fast deterministic pre-filter blocks clear abuse without consuming LLM quota
   const preCheck = checkDeterministicModeration(text);
   if (!preCheck.allowed) {
-    return { allowed: false, reason: preCheck.reason, mode: llm.isConfigured() ? "llm" : "fallback" };
+    return { allowed: false, reason: preCheck.reason, mode: "fallback" };
   }
 
   if (!llm.isConfigured()) {

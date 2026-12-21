@@ -2,6 +2,7 @@ import webpush from "web-push";
 import type { BallDTO } from "@krikbuzz/shared";
 import type { AppConfig } from "../config.js";
 import type { DbPool } from "../db/pool.js";
+import { HttpError } from "../middleware/errorHandler.js";
 
 export function formatWicketPushPayload(ball: BallDTO): string {
   const how = (ball.wicketType ?? "out").replace("_", " ");
@@ -49,6 +50,10 @@ export class PushService {
     p256dh: string;
     auth: string;
   }): Promise<void> {
+    const exists = await this.pool.query("SELECT 1 FROM matches WHERE id = $1", [params.matchId]);
+    if (exists.rows.length === 0) {
+      throw new HttpError(404, `Match '${params.matchId}' not found`, "MATCH_NOT_FOUND");
+    }
     await this.pool.query(
       `INSERT INTO push_subscriptions (user_id, match_id, endpoint, p256dh, auth)
        VALUES ($1, $2, $3, $4, $5)
