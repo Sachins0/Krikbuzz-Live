@@ -1,0 +1,32 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Krikbuzz Live — real-time cricket match centre with AI commentary, predictions, chat moderation, and Ask the Match",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspace=@krikbuzz/shared && npm run build --workspace=@krikbuzz/server && npm run build --workspace=@krikbuzz/client",
+    "build:shared": "npm run build --workspace=@krikbuzz/shared",
+    "build:server": "npm run build --workspace=@krikbuzz/server",
+    "build:client": "npm run build --workspace=@krikbuzz/client",
+    "dev:server": "npm run dev --workspace=@krikbuzz/server",
+    "dev:client": "npm run dev --workspace=@krikbuzz/client",
+    "start": "npm run start --workspace=@krikbuzz/server",
+    "migrate": "npm run migrate --workspace=@krikbuzz/server",
+    "seed": "npm run seed --workspace=@krikbuzz/server",
+    "test": "npm run test --workspace=@krikbuzz/shared && npm run test --workspace=@krikbuzz/server && npm run test --workspace=@krikbuzz/client",
+    "test:shared": "npm run test --workspace=@krikbuzz/shared",
+    "test:server": "npm run test --workspace=@krikbuzz/server",
+    "test:client": "npm run test --workspace=@krikbuzz/client",
+    "test:load": "npm run test:load --workspace=@krikbuzz/server",
+    "test:scale": "npm run test:scale --workspace=@krikbuzz/server",
+    "typecheck": "npm run typecheck --workspace=@krikbuzz/shared && npm run typecheck --workspace=@krikbuzz/server && npm run typecheck --workspace=@krikbuzz/client"
+  }
+}
