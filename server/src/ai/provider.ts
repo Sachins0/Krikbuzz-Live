@@ -1,6 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import type { AppConfig } from "../config.js";
 
+const PROVIDER_COOLDOWN_MS = 30_000;
+
 export interface LLMRequest {
   systemPrompt: string;
   userPrompt: string;
@@ -16,6 +18,19 @@ export interface LLMResponse {
 export interface LLMProvider {
   isConfigured(): boolean;
   generateText(req: LLMRequest): Promise<LLMResponse | null>;
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error ?? "");
+}
+
+function isTransientProviderFailure(error: unknown): boolean {
+  const message = getErrorMessage(error);
+  const name = error instanceof Error ? error.name : "";
+  return (
+    name === "AbortError" ||
+    /429|RESOURCE_EXHAUSTED|503|UNAVAILABLE|timeout|timed out|operation was aborted/i.test(message)
+  );
 }
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -84,9 +99,9 @@ export class CompositeLLMProvider implements LLMProvider {
           const text = await this.callGemini(req);
           if (text) return { text, provider: `gemini:${this.geminiModel}` };
         } catch (err) {
-          const msg = (err as Error).message || "";
-          if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
-            this.lastGeminiCooldownUntil = now + 30_000;
+          const msg = getErrorMessage(err);
+          if (isTransientProviderFailure(err)) {
+            this.lastGeminiCooldownUntil = Date.now() + PROVIDER_COOLDOWN_MS;
           }
           console.warn("[ai] Gemini call failed, trying next provider:", msg.slice(0, 160));
         }
@@ -97,9 +112,9 @@ export class CompositeLLMProvider implements LLMProvider {
           const text = await this.callGroq(req);
           if (text) return { text, provider: `groq:${this.groqModel}` };
         } catch (err) {
-          const msg = (err as Error).message || "";
-          if (msg.includes("429")) {
-            this.lastGroqCooldownUntil = now + 30_000;
+          const msg = getErrorMessage(err);
+          if (isTransientProviderFailure(err)) {
+            this.lastGroqCooldownUntil = Date.now() + PROVIDER_COOLDOWN_MS;
           }
           console.warn("[ai] Groq call failed, trying next provider:", msg.slice(0, 160));
         }
