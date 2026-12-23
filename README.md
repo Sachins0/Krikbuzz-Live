@@ -148,7 +148,7 @@ npm run test:scale
 
 ## Key Decisions & Trade-Offs
 
-- **Single-origin Node server** (Express + `ws` + static React dist) instead of Vercel serverless: serverless functions cannot hold long-lived WebSockets or run an always-live simulator. Single-origin HTTPS/WSS also eliminates CORS friction and unlocks PWA Service Workers + Web Push on mobile devices.
+- **Single-origin Node server** (Express + `ws` + static React dist) instead of Vercel serverless: serverless functions cannot hold long-lived WebSockets or run a simulator. Single-origin HTTPS/WSS also eliminates CORS friction and unlocks PWA Service Workers + Web Push on mobile devices. The simulator is opt-in in production to avoid background LLM usage.
 - **IPL 1-indexed overs (`over: 1` = `0.1–0.6`)** for predictions matching real fan expectations and tournament terminology.
 - **Monotonic `seq` forever across `demo` loop cycles** (`cycle` increments, innings/overs reset) so reconnecting clients sending `since=<old_seq>` never get stuck after a match ends.
 - **`DEMO_OVERS_PER_INNINGS=5`** default so prediction scoring, innings summaries (`G2`), and loop rollover occur every ~90s–3min (configurable up to `20` for full T20 length).
@@ -156,7 +156,7 @@ npm run test:scale
 
 ## Assumptions & Limitations
 
-- Free-tier cloud databases & LLMs impose daily/monthly quotas (e.g., Upstash 500K commands/mo; Gemini/Groq free RPD limits). Setting `COMMENTARY_LLM_ENABLED=false` conserves daily LLM quota while keeping fallback commentary accurate.
+- Free-tier cloud databases & LLMs impose daily/monthly quotas (e.g., Upstash 500K commands/mo; Gemini/Groq free RPD limits). The production defaults disable the simulator and LLM ball commentary; deterministic fallback commentary keeps the feed usable, while Q&A and moderation can call configured LLMs on demand.
 - Long-running `demo` loops append rows to `balls` indefinitely; for multi-month continuous hosting on Neon's 0.5 GB free tier, periodic pruning of old cycles should be added.
 - Web Push & Offline PWA require HTTPS (or `http://localhost` during local testing).
 - Voice input (`B3`) relies on the browser Web Speech API (supported in Chrome/Edge; unsupported browsers see a clear message).

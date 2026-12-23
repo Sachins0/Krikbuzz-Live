@@ -66,6 +66,10 @@ let cachedConfig: AppConfig | null = null;
 
 export function loadConfig(overrides: Partial<NodeJS.ProcessEnv> = {}): AppConfig {
   const raw = { ...process.env, ...overrides };
+  if (raw.NODE_ENV === "production") {
+    if (!raw.SIMULATOR_ENABLED) raw.SIMULATOR_ENABLED = "false";
+    if (!raw.COMMENTARY_LLM_ENABLED) raw.COMMENTARY_LLM_ENABLED = "false";
+  }
   const parsed = envSchema.parse(raw);
 
   if (

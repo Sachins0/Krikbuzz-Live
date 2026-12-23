@@ -71,7 +71,7 @@ Our app uses **Gemini primary + Groq automatic failover** so if one free-tier qu
    GROQ_MODEL=openai/gpt-oss-20b
    ```
 
-> **Free-tier quota tip:** The `demo` simulator emits 1 ball every 2.8s (~21 calls/min). If you leave the app running continuously and hit daily RPD limits on your free LLM key, the app automatically degrades commentary/Q&A/moderation to clearly labeled `mode: "fallback"` (never blocking live balls). You can also set `COMMENTARY_LLM_ENABLED=false` during idle testing to save daily quota for evaluation!
+> **Free-tier quota tip:** In production, the simulator and LLM ball commentary default to disabled to avoid background API usage. Start the simulator manually when you need a live demo. If you enable LLM commentary, each simulated ball can make an API call; the default 2.8s simulator interval can generate about 21 calls per minute. Q&A and chat moderation still call an LLM on demand when configured.
 
 ---
 

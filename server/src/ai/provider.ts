@@ -2,6 +2,11 @@ import { GoogleGenAI } from "@google/genai";
 import type { AppConfig } from "../config.js";
 
 const PROVIDER_COOLDOWN_MS = 30_000;
+const MAX_PROVIDER_COOLDOWN_MS = 15 * 60_000;
+
+function nextCooldownMs(failureCount: number): number {
+  return Math.min(PROVIDER_COOLDOWN_MS * 2 ** (failureCount - 1), MAX_PROVIDER_COOLDOWN_MS);
+}
 
 export interface LLMRequest {
   systemPrompt: string;
@@ -56,6 +61,10 @@ export class CompositeLLMProvider implements LLMProvider {
   private readonly timeoutMs: number;
   private lastGeminiCooldownUntil = 0;
   private lastGroqCooldownUntil = 0;
+  private geminiFailureCount = 0;
+  private groqFailureCount = 0;
+  private geminiInFlight = false;
+  private groqInFlight = false;
 
   constructor(config: Pick<
     AppConfig,
@@ -94,29 +103,53 @@ export class CompositeLLMProvider implements LLMProvider {
 
     for (const provider of this.preferredOrder) {
       const now = Date.now();
-      if (provider === "gemini" && this.geminiClient && now >= this.lastGeminiCooldownUntil) {
+      if (
+        provider === "gemini" &&
+        this.geminiClient &&
+        !this.geminiInFlight &&
+        now >= this.lastGeminiCooldownUntil
+      ) {
+        this.geminiInFlight = true;
         try {
           const text = await this.callGemini(req);
+          this.geminiFailureCount = 0;
+          this.lastGeminiCooldownUntil = 0;
           if (text) return { text, provider: `gemini:${this.geminiModel}` };
         } catch (err) {
           const msg = getErrorMessage(err);
           if (isTransientProviderFailure(err)) {
-            this.lastGeminiCooldownUntil = Date.now() + PROVIDER_COOLDOWN_MS;
+            this.geminiFailureCount = Math.min(this.geminiFailureCount + 1, 10);
+            this.lastGeminiCooldownUntil =
+              Date.now() + nextCooldownMs(this.geminiFailureCount);
           }
           console.warn("[ai] Gemini call failed, trying next provider:", msg.slice(0, 160));
+        } finally {
+          this.geminiInFlight = false;
         }
       }
 
-      if (provider === "groq" && this.groqKey && now >= this.lastGroqCooldownUntil) {
+      if (
+        provider === "groq" &&
+        this.groqKey &&
+        !this.groqInFlight &&
+        now >= this.lastGroqCooldownUntil
+      ) {
+        this.groqInFlight = true;
         try {
           const text = await this.callGroq(req);
+          this.groqFailureCount = 0;
+          this.lastGroqCooldownUntil = 0;
           if (text) return { text, provider: `groq:${this.groqModel}` };
         } catch (err) {
           const msg = getErrorMessage(err);
           if (isTransientProviderFailure(err)) {
-            this.lastGroqCooldownUntil = Date.now() + PROVIDER_COOLDOWN_MS;
+            this.groqFailureCount = Math.min(this.groqFailureCount + 1, 10);
+            this.lastGroqCooldownUntil =
+              Date.now() + nextCooldownMs(this.groqFailureCount);
           }
           console.warn("[ai] Groq call failed, trying next provider:", msg.slice(0, 160));
+        } finally {
+          this.groqInFlight = false;
         }
       }
     }

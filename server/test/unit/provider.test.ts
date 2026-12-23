@@ -50,6 +50,20 @@ describe("CompositeLLMProvider transient failure cooldowns", () => {
     expect(generateContent).toHaveBeenCalledTimes(1);
   });
 
+  it("does not start concurrent Gemini requests while one is in flight", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    generateContent.mockReturnValue(new Promise(() => {}));
+    const provider = makeProvider("gemini");
+
+    const firstRequest = provider.generateText(request);
+    await expect(provider.generateText(request)).resolves.toBeNull();
+    expect(generateContent).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(500);
+    await expect(firstRequest).resolves.toBeNull();
+  });
+
   it("does not retry Groq on every request after an abort", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchMock = vi.fn().mockRejectedValue(
@@ -62,5 +76,25 @@ describe("CompositeLLMProvider transient failure cooldowns", () => {
     await expect(provider.generateText(request)).resolves.toBeNull();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("increases the cooldown after repeated rate-limit failures", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchMock = vi.fn().mockRejectedValue(new Error("Groq HTTP 429: rate limit reached"));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = makeProvider("groq");
+
+    await provider.generateText(request);
+    await vi.advanceTimersByTimeAsync(30_000);
+    await provider.generateText(request);
+
+    await vi.advanceTimersByTimeAsync(59_999);
+    await provider.generateText(request);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(1);
+    await provider.generateText(request);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

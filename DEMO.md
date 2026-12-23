@@ -5,7 +5,7 @@ A ~5-minute walkthrough showcasing every core requirement, good-to-have, and bon
 ## 1. Health & Live Scoreboard (`M2`, `M3`)
 1. Open `<BASE_URL>/api/health` → confirm `{ "status": "ok" }`.
 2. Open `<BASE_URL>` on desktop (and resize or open DevTools mobile view `390×844`).
-3. Watch the green **LIVE** indicator in the sticky header and observe balls arriving automatically every ~2.8s with runs, wickets, overs (`X.Y` legal balls only), CRR, striker/non-striker/bowler strip, and one-line commentary (badged `AI` when live LLM responds or `Fallback` when quota-degraded).
+3. In production, the simulator is stopped by default. Sign in as Admin and click **Start** in step 3 to begin the feed; in local development, it may already be running. Observe balls arriving every ~2.8s with runs, wickets, overs (`X.Y` legal balls only), CRR, striker/non-striker/bowler strip, and deterministic one-line commentary.
 
 ## 2. Reconnect & Zero-Gap Replay (`M3`)
 1. Open DevTools → Network → toggle **Offline** for ~10 seconds (or stop/restart server briefly).
@@ -15,7 +15,7 @@ A ~5-minute walkthrough showcasing every core requirement, good-to-have, and bon
 ## 3. Auth, Roles & Admin Controls (`M1`)
 1. Click **Sign in → Sign up** and create a fan account (server forces role `fan`).
 2. Verify via curl/Postman that `POST /api/matches/demo/simulate` with the fan Bearer token returns **HTTP `403`**.
-3. Log in with your `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` → the **Admin Simulator Controls** bar appears (`+1 Ball`, `+6 Balls`, `Wicket`, `SIX`, `Pause`/`Start`).
+3. Log in with your `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` → the **Admin Simulator Controls** bar appears (`+1 Ball`, `+6 Balls`, `Wicket`, `SIX`, `Pause`/`Start`). Click **Start** to run the simulator when needed.
 
 ## 4. Predictions & Live Leaderboard (`M4`)
 1. Switch to **Predict** (mobile) or middle column (desktop).
