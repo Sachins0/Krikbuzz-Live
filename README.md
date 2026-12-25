@@ -130,7 +130,7 @@ npm run test:contract --workspace=@krikbuzz/server
 npm run test:load
 
 # Test against a live cloud deployment:
-# WS_TARGET_URL=wss://your-app.koyeb.app/ws?matchId=demo npm run test:load
+# WS_TARGET_URL=wss://your-service.onrender.com/ws?matchId=demo npm run test:load
 
 # G1 2-instance Redis pub/sub + distributed rate-limit test (requires REDIS_URL)
 npm run test:scale
@@ -141,7 +141,7 @@ npm run test:scale
 ## Cloud Deployment ($0 Free Tier)
 
 1. Provision free **Neon** Postgres, **Upstash** Redis, **Gemini** / **Groq** API keys, and generate `JWT_SECRET` + `VAPID_*` keys per [CLOUD_SETUP.md](CLOUD_SETUP.md).
-2. Deploy the root [Dockerfile](Dockerfile) to **Koyeb** (recommended free tier — stays awake while WebSockets are open) or **Render** (via [render.yaml](render.yaml), sleeps after 15 min idle).
+2. Deploy the root [Dockerfile](Dockerfile) to **Render** using [render.yaml](render.yaml). Its free web service may spin down after inactivity; use a paid always-on service if uninterrupted WebSockets are required. Koyeb requires new users to choose a paid plan.
 3. Health check path: `GET /api/health`. Port: `3000`.
 
 ---

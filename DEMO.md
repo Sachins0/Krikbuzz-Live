@@ -1,6 +1,6 @@
 # Demo Script — Krikbuzz Live
 
-A ~5-minute walkthrough showcasing every core requirement, good-to-have, and bonus feature against a running instance (`<BASE_URL>`, e.g., `http://localhost:3000` or your deployed Koyeb/Render HTTPS URL).
+A ~5-minute walkthrough showcasing every core requirement, good-to-have, and bonus feature against a running instance (`<BASE_URL>`, e.g., `http://localhost:3000` or your deployed Render HTTPS URL).
 
 ## 1. Health & Live Scoreboard (`M2`, `M3`)
 1. Open `<BASE_URL>/api/health` → confirm `{ "status": "ok" }`.

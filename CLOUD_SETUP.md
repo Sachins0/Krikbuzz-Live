@@ -1,6 +1,6 @@
 # Cloud Setup & Secrets Guide (100% Free Tier — $0)
 
-This guide walks you from zero to every `.env` secret and a live HTTPS/WSS deployment of **Krikbuzz Live** using free-tier services (**no credit card required** for Neon, Upstash, Google AI Studio, Groq, Koyeb, or Render).
+This guide walks you from zero to every `.env` secret and an HTTPS/WSS deployment of **Krikbuzz Live** using free-tier services where available (Neon, Upstash, Google AI Studio, Groq, and Render).
 
 > **Security rule:** Put real keys **only** in your local `.env` (which is gitignored) and in your cloud host's Environment Variables dashboard. **Never** commit `.env` or paste secret keys into chat or public repos.
 
@@ -135,28 +135,18 @@ Make sure `.env` shows under **Ignored files**, never under Untracked/Changes!
 
 ## Step 7 — Deploy Live HTTPS/WSS App (Free Tier)
 
-Because Krikbuzz Live uses **persistent WebSockets (`/ws`)** and an **always-live background ball simulator**, do **not** use Vercel Serverless Functions for the backend. Deploy the single-origin `Dockerfile` (serves React PWA + `/api/*` + `/ws` together) to **Koyeb** (recommended) or **Render**:
+Because Krikbuzz Live uses **persistent WebSockets (`/ws`)**, do **not** use Vercel Serverless Functions for the backend. Deploy the root `Dockerfile` (React PWA + `/api/*` + `/ws` on one origin) as a Render Web Service using the included Blueprint:
 
-### Option A (Recommended): Koyeb Free Tier
-*Why: stays awake as long as WebSocket connections/HTTP streams are active (sleeps only after 1 hour of complete inactivity), no credit card required.*
-1. Sign up at [https://app.koyeb.com](https://app.koyeb.com) with GitHub.
-2. Click **Create Web Service** → **GitHub** → select `krikbuzz-live` (`main` branch).
-3. Builder: **Dockerfile** (auto-detected at repo root).
-4. Instance type: **Free** (0.1 vCPU, 512 MB RAM).
-5. Region: closest to your Neon/Upstash region (e.g., Washington D.C. or Frankfurt).
-6. Port: **`3000`** (exposed HTTP).
-7. Health check: HTTP **`GET /api/health`** on port `3000`.
-8. Add all Environment Variables from your `.env` (set `NODE_ENV=production`, `SERVE_STATIC=true`, `PUBLIC_BASE_URL=https://YOUR_APP.koyeb.app`, `CORS_ORIGINS=`).
-9. Click **Deploy**. Once green, test:
-   - `https://YOUR_APP.koyeb.app/api/health` → `{ "status": "ok" }`
-   - `https://YOUR_APP.koyeb.app/` → live mobile-first Krikbuzz Live UI!
+### Render (Blueprint in `render.yaml`)
+1. Sign up at [https://dashboard.render.com](https://dashboard.render.com) and connect GitHub.
+2. Choose **New** → **Blueprint**, then select the repository containing this project and `render.yaml`.
+3. Review the Blueprint. Enter the requested secret environment variables (`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`, `GEMINI_API_KEY`, `GROQ_API_KEY`, and VAPID keys); leave optional provider/Redis values empty if you are not using them.
+4. Choose **Apply** to create and deploy the service.
+5. After deployment, open the generated `https://<service-name>.onrender.com` URL and verify `/api/health` returns `{"status":"ok"}` and `/` loads the app.
 
-### Option B: Render Free Tier (using `render.yaml`)
-*Note: Render's free tier sleeps after 15 minutes of inactivity and takes ~30–50s to wake on the next request.*
-1. Sign up at [https://dashboard.render.com](https://dashboard.render.com) with GitHub.
-2. Click **New** → **Blueprint** → select `krikbuzz-live`.
-3. Render reads `render.yaml` automatically and prompts you for the secret env vars (`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `VAPID_*`).
-4. Click **Apply**. After deploy finishes, update `PUBLIC_BASE_URL` to your `https://*.onrender.com` URL.
+The Blueprint disables the automatic simulator and LLM ball commentary to avoid background API usage. Start the simulator manually from the app when needed. Render's free web services can spin down after inactivity, so the first request after idle may take time and an idle WebSocket can disconnect; use a paid always-on service if uninterrupted connections are required.
+
+**Koyeb is no longer a free-tier option for new users.** Koyeb's [announcement](https://www.koyeb.com/blog/koyeb-is-joining-mistral-ai-to-build-the-future-of-ai-infrastructure) says new users must subscribe to a paid plan; existing organizations on existing plans are not affected.
 
 ---
 
