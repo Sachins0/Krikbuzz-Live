@@ -86,7 +86,10 @@ export async function seedDatabase(
     await pool.query(
       `INSERT INTO users (email, password_hash, name, role)
        VALUES ($1, $2, $3, 'admin')
-       ON CONFLICT (email) DO UPDATE SET role = 'admin'`,
+       ON CONFLICT (email) DO UPDATE SET
+         password_hash = EXCLUDED.password_hash,
+         name = EXCLUDED.name,
+         role = 'admin'`,
       [email, passwordHash, config.ADMIN_NAME || "Match Referee"],
     );
   }
