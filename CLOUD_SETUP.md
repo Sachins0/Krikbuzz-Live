@@ -1,4 +1,4 @@
-# Cloud Setup & Secrets Guide (100% Free Tier — $0)
+# Cloud Setup & Secrets Guide (Free Tiers Where Available)
 
 This guide walks you from zero to every `.env` secret and an HTTPS/WSS deployment of **Krikbuzz Live** using free-tier services where available (Neon, Upstash, Google AI Studio, Groq, and Render).
 

@@ -23,6 +23,7 @@ import { InningsSummaryCard } from "./components/InningsSummaryCard";
 import { ScorecardTables } from "./components/ScorecardTables";
 import { AuthModal } from "./components/AuthModal";
 import { AdminSimControls } from "./components/AdminSimControls";
+import { SimulatorNotice } from "./components/SimulatorNotice";
 import { ErrorBanner, StatusBanners } from "./components/StatusBanners";
 
 const MATCH_ID = "demo";
@@ -38,7 +39,7 @@ export default function App() {
   const [chatMessages, setChatMessages] = useState<ChatMessageDTO[]>([]);
   const [myPredictions, setMyPredictions] = useState<PredictionDTO[]>([]);
   const [user, setUser] = useState<UserDTO | null>(null);
-  const [simulatorRunning, setSimulatorRunning] = useState(true);
+  const [simulatorRunning, setSimulatorRunning] = useState<boolean | null>(null);
 
   const [loading, setLoading] = useState(!cached?.match);
   const [error, setError] = useState<string | null>(null);
@@ -285,10 +286,17 @@ export default function App() {
 
         {error && <ErrorBanner message={error} onRetry={() => void hydrate()} />}
 
+        {simulatorRunning === false && (
+          <SimulatorNotice
+            isAdmin={user?.role === "admin"}
+            onOpenAuth={() => setAuthOpen(true)}
+          />
+        )}
+
         {user?.role === "admin" && (
           <AdminSimControls
             matchId={MATCH_ID}
-            simulatorRunning={simulatorRunning}
+            simulatorRunning={simulatorRunning ?? false}
             onStatusChange={setSimulatorRunning}
           />
         )}

@@ -2,7 +2,11 @@
 
 A mobile-first, real-time cricket match centre with AI commentary, over predictions, live leaderboard, moderated fan chat, grounded "Ask the Match" Q&A (with voice!), offline PWA scorecard, and Web Push wicket alerts.
 
-Built as a single-origin TypeScript monorepo (`@krikbuzz/shared`, `@krikbuzz/server`, `@krikbuzz/client`) designed to run on **100% free-tier cloud services ($0)**.
+Built as a single-origin TypeScript monorepo (`@krikbuzz/shared`, `@krikbuzz/server`, `@krikbuzz/client`) using free tiers where available.
+
+- **What it does:** Delivers a live cricket match centre with a sequenced scoreboard/feed, predictions, fan chat, and guarded AI features.
+- **How it is built:** React/Vite PWA + Node/Express/WebSocket services + PostgreSQL, with optional Redis and Gemini/Groq.
+- **What I’d do next:** Validate the deployed service with the 50-client WebSocket test and add retention for old demo deliveries.
 
 ---
 
@@ -13,7 +17,7 @@ Built as a single-origin TypeScript monorepo (`@krikbuzz/shared`, `@krikbuzz/ser
 - **Predictions & Live Leaderboard (`M4`):** IPL **1-indexed over** predictions (`0-5`, `6-10`, `11+`), locked server-side as soon as the over's first delivery (even a wide) is bowled. DB `UNIQUE (match_id, cycle, user_id, innings, over_number)` prevents concurrent double predictions. Idempotent scoring (`10` exact, `3` adjacent, `0` miss) broadcasts live leaderboard updates over WS.
 - **Fan Chat, Rate Limiting & AI Moderation (`M5`):** Realtime per-match chat, sliding-window rate limit (**5 messages / 10 seconds per user**, HTTP `429` + `Retry-After`, shared in Redis when configured), and pre-persist abuse moderation returning HTTP **`422`** (never stored or broadcast).
 - **Grounded AI Features (`M6` & `G2`):**
-  - Dual free-tier LLM adapter (**Google Gemini** via `@google/genai` primary + **Groq** REST failover) with timeouts and `429` cooldown.
+  - Dual LLM adapter (**Google Gemini** via `@google/genai` primary + **Groq** REST failover) with timeouts and transient-failure cooldowns.
   - **Non-blocking 1-line commentary** generated asynchronously after each ball is broadcast so the `<1s` SLA is never delayed.
   - **Ask the Match** computes authoritative stats directly from Postgres (never asks an LLM to sum balls), verifies numeric grounding post-generation, and refuses off-topic / prompt-injection questions.
   - **Innings Summary (`G2`):** Automatically produces 3 grounded highlights when an innings ends.
@@ -24,28 +28,32 @@ Built as a single-origin TypeScript monorepo (`@krikbuzz/shared`, `@krikbuzz/ser
   - **B2 — Offline PWA Scorecard:** `manifest.webmanifest`, Service Worker shell/API cache, and `localStorage` persistence so the scorecard renders offline with an offline indicator.
   - **B3 — Voice "Ask the Match":** Browser Web Speech API (`SpeechRecognition`) mic input + optional spoken answer readout (`speechSynthesis`) with graceful unsupported-browser fallback.
 
+## Feature Status
+
+| Feature | Status | Notes |
+|---|---|---|
+| Auth, fan/admin roles | Implemented | Public sign-up creates fans; admin is provisioned from server environment variables. |
+| Scoreboard, persisted balls, replay, WebSockets | Implemented | Live advancement depends on simulator/admin deliveries; production auto-simulation is disabled by default. |
+| Predictions, leaderboard, chat, moderation, Ask | Implemented | See the API contract and tests below; live AI output depends on provider availability and configuration. |
+| Innings summaries and push alerts | Implemented | Push requires VAPID keys and browser permission. |
+| Offline PWA and voice Ask | Implemented | Browser support and permission requirements apply. |
+| Production hosting | Configured, live verification pending | Render Blueprint is provided; verify the deployed URL, admin login, and WebSocket load before submission. |
+
+## Test Logins
+
+- **Fan:** use **Sign up** in the app to create a test fan account.
+- **Admin:** set `ADMIN_EMAIL` and a strong, unique `ADMIN_PASSWORD` in the server environment. Startup seeding provisions/promotes that account and syncs its configured password. For review, provide a dedicated test admin login privately; do not publish shared passwords or use a default password on a public deployment.
+
+## AI Usage Log
+
+- **Application runtime:** Gemini is the primary LLM provider and Groq is the configured failover. They are used for optional ball commentary, chat moderation, match Q&A, and innings summaries; deterministic/grounded fallbacks are used when generation is disabled or unavailable.
+- **Development assistance:** AI assistance was used to investigate provider errors, refine cooldown/configuration behavior, add regression tests, and update submission/deployment documentation. Changes were checked with project tests and type checking; the project author is responsible for reviewing and understanding the submitted code.
+
 ---
 
 ## Architecture
 
-```
-Browser / Mobile PWA (React + Vite + Tailwind v4)
-        │  HTTPS /api/*     WSS /ws?matchId=<id>&since=<seq>
-        ▼
-Node.js 24 Server (Express + ws)  ──►  Single-Origin Static Serving (Production)
-  ├── Auth (scrypt + HS256 JWT, roles: fan | admin)
-  ├── MatchService + BallSimulator (always-live `demo`, <=3s/ball, loops forever)
-  ├── PredictionService (IPL 1-indexed overs, row lock, UNIQUE constraint, 10/3/0)
-  ├── ChatService (5/10s sliding window → moderation 422 → DB → WS)
-  ├── AI Layer (Gemini primary → Groq failover → labeled deterministic fallback)
-  ├── PushService (VAPID Web Push on wickets)
-  └── RealtimeHub ◄──► PubSubBridge (Upstash Redis `ioredis` | Memory fallback)
-        │
-        ▼
-PostgreSQL (Neon Free Tier / Supabase / Local Postgres 18)
-```
-
-See [PLAN.md](PLAN.md) for the full Mermaid diagram, SQL schema, and requirement mapping, and [DECISIONS.md](DECISIONS.md) for contract decisions.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the component diagram, data model, flows, and trade-offs; see [DECISIONS.md](DECISIONS.md) for contract decisions.
 
 ---
 
@@ -138,7 +146,7 @@ npm run test:scale
 
 ---
 
-## Cloud Deployment ($0 Free Tier)
+## Cloud Deployment (Free Tiers Where Available)
 
 1. Provision free **Neon** Postgres, **Upstash** Redis, **Gemini** / **Groq** API keys, and generate `JWT_SECRET` + `VAPID_*` keys per [CLOUD_SETUP.md](CLOUD_SETUP.md).
 2. Deploy the root [Dockerfile](Dockerfile) to **Render** using [render.yaml](render.yaml). Its free web service may spin down after inactivity; use a paid always-on service if uninterrupted WebSockets are required. Koyeb requires new users to choose a paid plan.

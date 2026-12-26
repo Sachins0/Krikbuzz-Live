@@ -4,6 +4,7 @@ import { FanChatPanel } from "../components/FanChatPanel";
 import { AskTheMatchPanel } from "../components/AskTheMatchPanel";
 import { BallByBallFeed } from "../components/BallByBallFeed";
 import { LeaderboardPanel } from "../components/LeaderboardPanel";
+import { SimulatorNotice } from "../components/SimulatorNotice";
 
 describe("UI component states & safety", () => {
   it("shows empty and loading states in BallByBallFeed", () => {
@@ -49,5 +50,15 @@ describe("UI component states & safety", () => {
     const micBtn = screen.getByRole("button", { name: /ask by voice/i });
     fireEvent.click(micBtn);
     expect(screen.getByText(/not supported in this browser/i)).toBeInTheDocument();
+  });
+
+  it("explains the paused simulator and lets a visitor open admin sign-in", () => {
+    const onOpenAuth = vi.fn();
+    render(<SimulatorNotice isAdmin={false} onOpenAuth={onOpenAuth} />);
+
+    expect(screen.getByText(/off by default in production/i)).toBeInTheDocument();
+    expect(screen.getByText(/COMMENTARY_LLM_ENABLED=true/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /sign in as admin/i }));
+    expect(onOpenAuth).toHaveBeenCalledOnce();
   });
 });
