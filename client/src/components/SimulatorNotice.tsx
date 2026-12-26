@@ -32,6 +32,16 @@ export function SimulatorNotice({
               Sign in as admin
             </button>
           )}
+          <div
+            role="note"
+            className="rounded-lg border border-slate-700/70 bg-slate-950/40 px-2.5 py-2"
+          >
+            <p className="font-semibold text-slate-200">Why is LLM ball commentary off?</p>
+            <p className="mt-0.5">
+              Generating commentary for every ball can quickly use limited provider quotas and
+              hit rate limits, so the feed uses deterministic commentary instead.
+            </p>
+          </div>
         </div>
       </div>
     </aside>

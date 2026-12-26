@@ -57,7 +57,8 @@ describe("UI component states & safety", () => {
     render(<SimulatorNotice isAdmin={false} onOpenAuth={onOpenAuth} />);
 
     expect(screen.getByText(/off by default in production/i)).toBeInTheDocument();
-    expect(screen.getByText(/COMMENTARY_LLM_ENABLED=true/i)).toBeInTheDocument();
+    expect(screen.getByText(/why is LLM ball commentary off/i)).toBeInTheDocument();
+    expect(screen.getByText(/limited provider quotas and hit rate limits/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /sign in as admin/i }));
     expect(onOpenAuth).toHaveBeenCalledOnce();
   });
